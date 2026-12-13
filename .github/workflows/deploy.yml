@@ -1,4 +1,4 @@
-name: Deploy CareerHub-1-
+name: Deploy CareerHub
 
 on:
   push:
