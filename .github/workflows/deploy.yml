@@ -23,31 +23,38 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Find package.json
+      - name: Find project folder
+        shell: bash
         run: |
           FILE=$(find . -name package.json -not -path "*/node_modules/*" -print -quit)
+
           if [ -z "$FILE" ]; then
-            echo "package.json not found!"
+            echo "ERROR: package.json not found"
             exit 1
           fi
+
           DIR=$(dirname "$FILE")
-          echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
-          echo "Project found in: $DIR"
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
+          echo "Project folder: $DIR"
 
       - name: Install dependencies
         run: npm install
         working-directory: ${{ env.PROJECT_DIR }}
 
-      - name: Build
+      - name: Fix Vite permissions
+        run: chmod +x node_modules/.bin/vite
+        working-directory: ${{ env.PROJECT_DIR }}
+
+      - name: Build project
         run: npm run build
         working-directory: ${{ env.PROJECT_DIR }}
 
-      - name: Upload artifact
+      - name: Upload build
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ env.PROJECT_DIR }}/dist
@@ -61,6 +68,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Deploy
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
