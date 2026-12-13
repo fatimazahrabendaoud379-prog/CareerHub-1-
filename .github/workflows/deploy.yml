@@ -28,19 +28,29 @@ jobs:
         with:
           node-version: 20
 
-      - name: Show project files
-        run: ls -la
+      - name: Find package.json
+        run: |
+          FILE=$(find . -name package.json -not -path "*/node_modules/*" -print -quit)
+          if [ -z "$FILE" ]; then
+            echo "package.json not found!"
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
+          echo "Project found in: $DIR"
 
       - name: Install dependencies
         run: npm install
+        working-directory: ${{ env.PROJECT_DIR }}
 
-      - name: Build project
+      - name: Build
         run: npm run build
+        working-directory: ${{ env.PROJECT_DIR }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ${{ env.PROJECT_DIR }}/dist
 
   deploy:
     needs: build
