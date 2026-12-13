@@ -1,0 +1,9 @@
+import { useState } from 'react'
+import { UserRound, CheckCircle2 } from 'lucide-react'
+export default function Profile(){
+ const user=JSON.parse(localStorage.getItem('careerhub_user')||'{}'), profile=JSON.parse(localStorage.getItem('careerhub_profile')||'{}')
+ const [name,setName]=useState(profile.name||user.name||''),[title,setTitle]=useState(profile.title||''),[city,setCity]=useState(profile.city||''),[about,setAbout]=useState(profile.about||''),[skills,setSkills]=useState(profile.skills||'React, JavaScript, UI/UX')
+ const [done,setDone]=useState(false)
+ function save(e){e.preventDefault();localStorage.setItem('careerhub_profile',JSON.stringify({name,title,city,about,skills}));setDone(true)}
+ return <main className="page-shell"><div className="container narrow-container"><div className="page-intro"><div className="eyebrow">VOTRE ESPACE PERSONNEL</div><h1>Mon profil</h1><p>Présentez votre parcours et vos compétences aux recruteurs.</p></div><form className="profile-form" onSubmit={save}><div className="profile-avatar"><UserRound size={30}/></div><label>Nom complet<input value={name} onChange={e=>setName(e.target.value)} required/></label><label>Titre professionnel<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ex. Développeuse Front-end"/></label><label>Ville<input value={city} onChange={e=>setCity(e.target.value)} placeholder="Ex. Casablanca"/></label><label>À propos de moi<textarea rows="5" value={about} onChange={e=>setAbout(e.target.value)} placeholder="Présentez votre parcours, vos objectifs et vos motivations..."/></label><label>Compétences<input value={skills} onChange={e=>setSkills(e.target.value)} placeholder="React, Figma, JavaScript..."/></label>{done&&<p className="success-message"><CheckCircle2/> Profil enregistré dans ce navigateur.</p>}<button className="btn btn-primary">Enregistrer mon profil</button></form></div></main>
+}
